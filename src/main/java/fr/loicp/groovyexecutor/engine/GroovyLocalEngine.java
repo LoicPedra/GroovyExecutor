@@ -1,4 +1,4 @@
-package fr.loicp.engine;
+package fr.loicp.groovyexecutor.engine;
 
 import groovy.lang.Binding;
 import groovy.lang.GroovyShell;
@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Properties;
 
 public class GroovyLocalEngine {
@@ -22,16 +23,22 @@ public class GroovyLocalEngine {
         try (InputStream inputStream = Files.newInputStream(Path.of(SCRIPT_DIRECTORY, "aliases.properties"))) {
             this.properties.load(inputStream);
         } catch (IOException e) {
-            System.err.println("Cannot read aliases file: " + e.getMessage());
+            System.out.println("Cannot read aliases file: " + e.getMessage());
         }
-
     }
 
     public final GroovyResponse process(GroovyRequest request) {
-        return process(DEFAULT_SCRIPT, request);
-    }
+        String scriptName = DEFAULT_SCRIPT;
 
-    public final GroovyResponse process(String scriptName, GroovyRequest request) {
+        String input = request.getText();
+        if (input.startsWith("/")) {
+            String[] parts = input.split(" ");
+            String command = parts[0];
+            // Rewrite text to remove command
+            request.setText(String.join(" ", Arrays.copyOfRange(parts, 1, parts.length)));
+            scriptName = command.substring(1);
+        }
+
         String alias = scriptName;
 
         Object aliasValue = properties.get(scriptName);
@@ -44,8 +51,8 @@ public class GroovyLocalEngine {
             Path path = Path.of(SCRIPT_DIRECTORY + alias + ".groovy");
             content = Files.readString(path, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            System.err.println("Cannot read script file: " + e.getMessage());
-            return new GroovyResponse("Cannot response to " + request.getText());
+            System.out.println("Cannot read script file: " + e.getMessage());
+            return new GroovyResponse("I cannot handle that...");
         }
 
         Binding binding = new Binding();

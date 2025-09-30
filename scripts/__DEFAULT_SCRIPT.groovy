@@ -1,3 +1,3 @@
-import fr.loicp.engine.GroovyResponse
+import fr.loicp.groovyexecutor.engine.GroovyResponse
 
-return new GroovyResponse("Cannot handle: " + request.getText())
+return new GroovyResponse("I cannot handle that...")

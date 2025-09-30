@@ -1,4 +1,4 @@
-package fr.loicp.engine;
+package fr.loicp.groovyexecutor.engine;
 
 public class GroovyResponse {
 
